@@ -27,6 +27,7 @@ Players who stop moving their view get countdown warnings in chat, are moved to 
 - [How Detection Works](#how-detection-works)
 - [Languages](#languages)
 - [Building](#building)
+- [Upgrading from 1.2.3](#upgrading-from-123)
 - [Upgrading from 1.2.1](#upgrading-from-121)
 - [Upgrading from 1.2.0](#upgrading-from-120)
 - [Upgrading from 1.1.x](#upgrading-from-11x)
@@ -90,6 +91,7 @@ All times are in seconds. Set an action time to `0` to turn that action off.
 | `repeat_warning_interval_seconds` | `5` | Step between countdown warnings. `0` turns warnings off |
 | `min_players` | `0` | Moves and kicks only happen with at least this many human players on the server, spectators included. Below it no warnings are sent, and a player who went past a time while it was held is acted on as soon as the count is reached. `0` turns it off |
 | `kick_min_players` | `0` | Like `min_players`, but only for kicks: below it AFK players are still warned and moved to spectator, and kicks and kick warnings wait until the count is reached. `0` turns it off |
+| `warning_sound` | `""` | Sound played to the warned player with every countdown warning, for example `ui/panorama/popup_reveal_01` (see [Warning sounds](#warning-sounds)). It is passed to the client's `play` command, so only letters, digits and `_ - . /` are accepted. Empty turns it off |
 | `ignore_bots` | `true` | Leaves bots out. SourceTV is always left out |
 | `ignore_spectators` | `true` | Leaves spectators out, unless the plugin moved them there and a kick is pending. Players in team selection are still tracked |
 | `admin_immunity` | `false` | Skips players who have every flag in `admin_immunity_flags` |
@@ -99,6 +101,24 @@ All times are in seconds. Set an action time to `0` to turn that action off.
 Countdown example: with `spawn_move_to_spectator_time_seconds` at `15`, `spawn_warning_time_seconds` at `10` and `repeat_warning_interval_seconds` at `5`, the player is warned with 10 and 5 seconds left. A warning time higher than its action time is capped to the action time.
 
 The kick reason from the language file is sent to the player in chat right before the kick. The disconnect itself uses the engine's idle kick reason.
+
+### Warning sounds
+
+`warning_sound` is off by default. These game sounds work well as a warning:
+
+- `ui/panorama/popup_reveal_01`
+- `ui/beep07`
+- `ui/counter_beep`
+- `ui/competitive_accept_beep`
+- `ui/menu_invalid`
+- `ui/weapon_cant_buy`
+- `ui/lobby_notification_kicked`
+- `ui/panorama/ping_alert_01`
+- `ui/panorama/ping_alert_negative`
+- `ui/panorama/chatwheel_alert_01`
+- `ui/panorama/lobby_error_01`
+
+Try one in your game console with `play <path>`, for example `play ui/beep07`.
 
 ## Commands
 
@@ -136,6 +156,10 @@ dotnet build AfkManager.csproj -c Release
 ```
 
 The plugin is written to `bin/Release/net10.0/`.
+
+## Upgrading from 1.2.3
+
+- New `warning_sound` option. It is off by default, so existing `afkmanager.json` files behave as before. The config version is now `7`.
 
 ## Upgrading from 1.2.1
 

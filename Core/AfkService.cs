@@ -537,6 +537,29 @@ public sealed class AfkService
             : language.FormatAfkWarning(nextAction);
 
         TrySendPlayerMessage(player, message);
+        TryPlayWarningSound(player);
+    }
+
+    private void TryPlayWarningSound(CCSPlayerController player)
+    {
+        if (_config.WarningSound.Length == 0 || player.IsBot)
+        {
+            return;
+        }
+
+        try
+        {
+            // Plays on the warned player's client only. The path was checked in Normalize, so
+            // it cannot carry a second command.
+            player.ExecuteClientCommand($"play {_config.WarningSound}");
+        }
+        catch (Exception exception)
+        {
+            if (_config.LogActions)
+            {
+                _logger.LogDebug(exception, "{Prefix} Failed to play the warning sound to {PlayerName}.", Prefix, ChatText.SanitizeName(player.PlayerName));
+            }
+        }
     }
 
     private static int GetCountdownRemainingSeconds(float remainingSeconds, float warningLeadSeconds, int warningStepSeconds)

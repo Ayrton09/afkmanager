@@ -7,7 +7,7 @@ public sealed class AfkManagerConfig : BasePluginConfig
 {
     // Without the name here the override is written a second time as "Version".
     [JsonPropertyName("ConfigVersion")]
-    public override int Version { get; set; } = 6;
+    public override int Version { get; set; } = 7;
 
     [JsonPropertyName("enabled")]
     public bool Enabled { get; set; } = true;
@@ -45,6 +45,16 @@ public sealed class AfkManagerConfig : BasePluginConfig
     [JsonPropertyName("kick_min_players")]
     public int KickMinPlayers { get; set; } = 0;
 
+    [JsonPropertyName("warning_sound")]
+    public string WarningSound { get; set; } = string.Empty;
+
+    /// <summary>
+    /// The warning_sound value Normalize turned off because it had characters a sound path never
+    /// has, so it cannot add a second command to the client's console line. Null when accepted.
+    /// </summary>
+    [JsonIgnore]
+    public string? RejectedWarningSound { get; private set; }
+
     [JsonPropertyName("ignore_bots")]
     public bool IgnoreBots { get; set; } = true;
 
@@ -77,6 +87,14 @@ public sealed class AfkManagerConfig : BasePluginConfig
         MinPlayers = Math.Clamp(MinPlayers, 0, 64);
         KickMinPlayers = Math.Clamp(KickMinPlayers, 0, 64);
 
+        WarningSound = WarningSound?.Trim() ?? string.Empty;
+        RejectedWarningSound = null;
+        if (!WarningSound.All(IsSoundPathCharacter))
+        {
+            RejectedWarningSound = WarningSound;
+            WarningSound = string.Empty;
+        }
+
         AdminImmunityFlags ??= [];
         AdminImmunityFlags = AdminImmunityFlags
             .Where(flag => !string.IsNullOrWhiteSpace(flag))
@@ -107,6 +125,11 @@ public sealed class AfkManagerConfig : BasePluginConfig
 
     [JsonIgnore]
     public int RepeatWarningIntervalSecondsInt => Math.Max(1, (int)Math.Round(RepeatWarningIntervalSeconds));
+
+    private static bool IsSoundPathCharacter(char character)
+    {
+        return char.IsAsciiLetterOrDigit(character) || character is '_' or '-' or '.' or '/';
+    }
 
     private static float NormalizeThreshold(float value)
     {

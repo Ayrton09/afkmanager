@@ -20,6 +20,21 @@
   "min_players": 0,
   "kick_min_players": 0,
 
+  "warning_sound": "",
+  "_warning_sound_examples": [
+    "ui/panorama/popup_reveal_01",
+    "ui/beep07",
+    "ui/counter_beep",
+    "ui/competitive_accept_beep",
+    "ui/menu_invalid",
+    "ui/weapon_cant_buy",
+    "ui/lobby_notification_kicked",
+    "ui/panorama/ping_alert_01",
+    "ui/panorama/ping_alert_negative",
+    "ui/panorama/chatwheel_alert_01",
+    "ui/panorama/lobby_error_01"
+  ],
+
   "ignore_bots": true,
   "ignore_spectators": true,
 
@@ -30,5 +45,5 @@
 
   "log_actions": false,
 
-  "ConfigVersion": 6
+  "ConfigVersion": 7
 }

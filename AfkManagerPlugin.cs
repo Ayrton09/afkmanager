@@ -34,7 +34,7 @@ public sealed class AfkManagerPlugin : BasePlugin, IPluginConfig<AfkManagerConfi
     private bool _mapRunning;
 
     public override string ModuleName => "afkmanager";
-    public override string ModuleVersion => "1.2.3";
+    public override string ModuleVersion => "1.2.4";
     public override string ModuleAuthor => "Ayrton09";
     public override string ModuleDescription => "Warns, moves to spectator, and kicks AFK players.";
 
@@ -44,6 +44,7 @@ public sealed class AfkManagerPlugin : BasePlugin, IPluginConfig<AfkManagerConfi
     {
         config.Normalize();
         Config = config;
+        WarnIfSoundRejected();
         _service?.UpdateConfig(config);
     }
 
@@ -224,6 +225,14 @@ public sealed class AfkManagerPlugin : BasePlugin, IPluginConfig<AfkManagerConfi
         Timers.Remove(timer);
     }
 
+    private void WarnIfSoundRejected()
+    {
+        if (Config.RejectedWarningSound is not null)
+        {
+            Logger.LogWarning("{Prefix} warning_sound \"{Sound}\" was ignored: only letters, digits and _ - . / are allowed.", Prefix, Config.RejectedWarningSound);
+        }
+    }
+
     [ConsoleCommand("css_afk_reload", "Reloads AFK Manager settings.")]
     [RequiresPermissions("@css/config")]
     public void OnReloadCommand(CCSPlayerController? player, CommandInfo command)
@@ -244,6 +253,7 @@ public sealed class AfkManagerPlugin : BasePlugin, IPluginConfig<AfkManagerConfi
         }
 
         Config.Normalize();
+        WarnIfSoundRejected();
         ReloadLanguage();
         _service?.UpdateConfig(Config);
         if (Config.Enabled != wasEnabled)
@@ -297,6 +307,7 @@ public sealed class AfkManagerPlugin : BasePlugin, IPluginConfig<AfkManagerConfi
         command.ReplyToCommand($"{Prefix} spawn_warning={FormatConfigSeconds(Config.SpawnWarningTimeSeconds)} spawn_move={FormatConfigSeconds(Config.SpawnMoveToSpectatorTimeSeconds)} repeat_warning={FormatConfigSeconds(Config.RepeatWarningIntervalSeconds)}");
         command.ReplyToCommand($"{Prefix} warning={FormatConfigSeconds(Config.WarningTimeSeconds)} move={FormatConfigSeconds(Config.MoveToSpectatorTimeSeconds)} kick={FormatConfigSeconds(Config.KickTimeSeconds)}");
         command.ReplyToCommand($"{Prefix} no_team_move={FormatConfigSeconds(Config.NoTeamMoveToSpectatorTimeSeconds)} no_team_kick={FormatConfigSeconds(Config.NoTeamKickTimeSeconds)} min_players={Config.MinPlayers} kick_min_players={Config.KickMinPlayers}");
+        command.ReplyToCommand($"{Prefix} warning_sound={(Config.WarningSound.Length == 0 ? "off" : Config.WarningSound)}");
     }
 
     [ConsoleCommand("css_afk_status", "Prints AFK status for all players, or for a target name/#userid.")]
